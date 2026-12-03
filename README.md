@@ -1,12 +1,10 @@
 # Tìm đường theo thời gian với hồi quy tuyến tính và TD-A*
 
-Bài tập lớn học phần Trí tuệ nhân tạo (IT6094) của nhóm 01, Trường Công nghệ Thông tin và Truyền thông, Đại học Công nghiệp Hà Nội.
+Bài tập lớn học phần Trí tuệ nhân tạo (IT6094), nhóm 01, Đại học Công nghiệp Hà Nội.
 
-Chương trình dự báo số phút đi qua từng đoạn đường từ dữ liệu mô phỏng của 30 buổi sáng. Khi tìm tuyến, TD-A* tra chi phí theo giờ xe dự kiến đến đầu mỗi đoạn. Giao diện cho phép đổi giờ xuất phát, xem từng bước tìm kiếm và so sánh với cách lấy chi phí tại giờ khởi hành.
+## Chạy demo
 
-## Chạy chương trình
-
-Cài Python 3.12. Sau khi clone hoặc giải nén repo, mở terminal ở thư mục có `requirements.txt`. Lần đầu cần Internet để cài thư viện. Sau đó có thể chạy chương trình và mở giao diện khi máy ngoại tuyến.
+Dùng Python 3.12 và mở terminal ở thư mục có `requirements.txt`. Dữ liệu đã có trong `data/travel_history.csv`.
 
 ### Windows (PowerShell)
 
@@ -16,8 +14,6 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn web.app:app --host 127.0.0.1 --port 8000
 ```
 
-Nếu máy có Python 3.12 nhưng thiếu lệnh `py`, dùng `python -m venv .venv` cho dòng đầu sau khi kiểm tra `python --version`.
-
 ### macOS và Linux
 
 ```sh
@@ -26,15 +22,13 @@ python3.12 -m venv .venv
 ./.venv/bin/python -m uvicorn web.app:app --host 127.0.0.1 --port 8000
 ```
 
-Nếu lệnh `python3` trên máy trỏ tới Python 3.12, có thể dùng `python3 -m venv .venv` cho dòng đầu.
+Nếu lệnh tạo môi trường ở trên không có, dùng `python` hoặc `python3` nếu lệnh đó trỏ tới Python 3.12.
 
-Mở [giao diện tìm đường](http://127.0.0.1:8000/) khi terminal báo máy chủ đã khởi động. Chọn mô hình **Siêu phẳng đa biến** rồi thử cùng cặp điểm N06 → N25 lúc `06:40` và `07:45`. Bấm **Chạy mô phỏng** rồi xem tuyến được chọn hoặc dùng nút **Tiếp** để theo dõi từng bước. Nhấn `Ctrl+C` trong terminal để dừng. Nếu cổng `8000` đang được dùng, đổi `--port 8000` thành `--port 8001` và mở cổng tương ứng trên trình duyệt.
+Mở [giao diện tìm đường](http://127.0.0.1:8000/) sau khi máy chủ khởi động. Nhấn `Ctrl+C` trong terminal để dừng.
 
-Dữ liệu mô phỏng đã có sẵn trong `data/travel_history.csv`. Khi mở lại chương trình, chỉ cần chạy dòng `uvicorn`.
+## Thực nghiệm và kiểm thử
 
-## Tạo kết quả thực nghiệm và chạy kiểm thử
-
-Chạy hai lệnh dưới đây theo thứ tự. Lệnh đầu ghi bảng số liệu vào `outputs/tables/`. Một ca kiểm thử Web đọc `outputs/tables/routing_benchmark.csv` để đối chiếu với kết quả trả về từ giao diện.
+Chạy thực nghiệm trước để tạo bảng kết quả trong `outputs/tables/`.
 
 **Windows (PowerShell)**
 
@@ -50,14 +44,11 @@ Chạy hai lệnh dưới đây theo thứ tự. Lệnh đầu ghi bảng số l
 ./.venv/bin/python -m pytest -q
 ```
 
-Xem `ml_test_metrics.csv` để so sánh sai số của ba mô hình và `routing_benchmark.csv` để xem kết quả từng lượt tìm đường. Cả hai nằm trong `outputs/tables/`.
-
-## Mã nguồn và dữ liệu
-
-- `src/` chứa phần dự báo, tìm đường, ví dụ bốn nút và chạy thực nghiệm.
-- `web/` chứa máy chủ FastAPI và giao diện.
-- `tests/` chứa kiểm thử thuật toán và Web.
-- `data/nodes.csv` và `data/edges.csv` mô tả mạng mô phỏng gồm 25 nút và 80 cạnh có hướng.
-- `data/travel_history.csv` chứa 74.400 mẫu mô phỏng trong 30 ngày.
-
 Báo cáo Word được nộp riêng.
+
+## Cấu trúc thư mục
+
+- `data/` - Bản đồ và dữ liệu mô phỏng.
+- `src/` - Dự báo thời gian, tìm đường và chạy thực nghiệm.
+- `web/` - Giao diện thực nghiệm.
+- `tests/` - Kiểm thử thuật toán và Web.

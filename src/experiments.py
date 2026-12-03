@@ -9,11 +9,11 @@ from math import isclose
 import numpy as np
 import pandas as pd
 
-from scripts.four_node_example import make_four_node_example
 from src.config import (
     DATA_DIR, DEPARTURE_TIMES_MIN, FIGURES_DIR, MODEL_NAMES, OD_PAIRS, RANDOM_SEED,
     TABLES_DIR, TEST_DAYS, TIME_GRID_5MIN, TRAIN_DAYS, VAL_DAYS, format_minutes, get_time_window,
 )
+from src.four_node_example import make_four_node_example
 from src.graph_network import load_network
 from src.linear_regression import evaluate_model, train_all_models
 from src.routing import estimate_remaining_time, run_shortest_path
@@ -171,9 +171,7 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def main():
-    from scripts.plot_experiments import plot_experiments
-
+def main(plotter=None):
     network = load_network()
     history = pd.read_csv(DATA_DIR / "travel_history.csv")
     dataset = summarize_dataset(network, history)
@@ -239,16 +237,21 @@ def main():
     pd.DataFrame(test_scores).to_csv(TABLES_DIR / "ml_test_metrics.csv", index=False, encoding="utf-8-sig")
     routes.to_csv(TABLES_DIR / "routing_benchmark.csv", index=False, encoding="utf-8-sig")
     write_json(TABLES_DIR / "verification_4node_trace.json", traces)
+    libraries = {name: version(name) for name in ("numpy", "pandas", "scikit-learn")}
+    if plotter is not None:
+        libraries["matplotlib"] = version("matplotlib")
+
     write_json(TABLES_DIR / "run_metadata.json", {
         "python": platform.python_version(),
-        "libraries": {name: version(name) for name in ("numpy", "pandas", "scikit-learn", "matplotlib")},
+        "libraries": libraries,
         "departure_minutes": DEPARTURE_TIMES_MIN,
         "od_pairs": OD_PAIRS,
         "minimum_regret_min": minimum_regret,
         "routing_summary": summaries,
     })
     (TABLES_DIR / "training.log").write_text("\n".join(log) + "\n", encoding="utf-8")
-    plot_experiments(network, history, trained["models"], routes, FIGURES_DIR)
+    if plotter is not None:
+        plotter(network, history, trained["models"], routes, FIGURES_DIR)
     print(f"Wrote {len(test_scores)} model scores and {len(routes)} paired route evaluations to outputs/.")
 
 

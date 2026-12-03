@@ -6,9 +6,9 @@ import pandas as pd
 import pytest
 from sklearn.linear_model import LinearRegression
 
-from scripts.four_node_example import make_four_node_example
 from src.config import DATA_DIR, DEPARTURE_TIMES_MIN, MODEL_KEYS, OD_PAIRS, TEST_DAYS, TIME_GRID_1MIN, TRAIN_DAYS, VAL_DAYS
 from src.experiments import benchmark_routes
+from src.four_node_example import make_four_node_example
 from src.graph_network import load_network, make_network
 from src.linear_regression import train_all_models, train_line
 from src.routing import estimate_remaining_time, run_shortest_path

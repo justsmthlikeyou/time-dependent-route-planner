@@ -13,7 +13,6 @@ Cài Python 3.12. Sau khi clone hoặc giải nén repo, mở terminal ở thư 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -X utf8 -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m scripts.generate_data
 .\.venv\Scripts\python.exe -m uvicorn web.app:app --host 127.0.0.1 --port 8000
 ```
 
@@ -24,7 +23,6 @@ Nếu máy có Python 3.12 nhưng thiếu lệnh `py`, dùng `python -m venv .ve
 ```sh
 python3.12 -m venv .venv
 ./.venv/bin/python -m pip install -r requirements.txt
-./.venv/bin/python -m scripts.generate_data
 ./.venv/bin/python -m uvicorn web.app:app --host 127.0.0.1 --port 8000
 ```
 
@@ -32,11 +30,11 @@ Nếu lệnh `python3` trên máy trỏ tới Python 3.12, có thể dùng `pyth
 
 Mở [giao diện tìm đường](http://127.0.0.1:8000/) khi terminal báo máy chủ đã khởi động. Chọn mô hình **Siêu phẳng đa biến** rồi thử cùng cặp điểm N06 → N25 lúc `06:40` và `07:45`. Bấm **Chạy mô phỏng** rồi xem tuyến được chọn hoặc dùng nút **Tiếp** để theo dõi từng bước. Nhấn `Ctrl+C` trong terminal để dừng. Nếu cổng `8000` đang được dùng, đổi `--port 8000` thành `--port 8001` và mở cổng tương ứng trên trình duyệt.
 
-Lệnh `scripts.generate_data` đọc `data/nodes.csv` và `data/edges.csv` để tạo `data/travel_history.csv`. Chạy lệnh này một lần ở mỗi bản tải mới. Khi mở lại chương trình, chỉ cần chạy dòng `uvicorn`.
+Dữ liệu mô phỏng đã có sẵn trong `data/travel_history.csv`. Khi mở lại chương trình, chỉ cần chạy dòng `uvicorn`.
 
 ## Tạo kết quả thực nghiệm và chạy kiểm thử
 
-Sau khi tạo dữ liệu, chạy hai lệnh dưới đây theo thứ tự. Lệnh đầu ghi bảng số liệu vào `outputs/tables/` và biểu đồ vào `outputs/figures/`. Một ca kiểm thử Web đọc `outputs/tables/routing_benchmark.csv` để đối chiếu với kết quả trả về từ giao diện.
+Chạy hai lệnh dưới đây theo thứ tự. Lệnh đầu ghi bảng số liệu vào `outputs/tables/`. Một ca kiểm thử Web đọc `outputs/tables/routing_benchmark.csv` để đối chiếu với kết quả trả về từ giao diện.
 
 **Windows (PowerShell)**
 
@@ -56,10 +54,10 @@ Xem `ml_test_metrics.csv` để so sánh sai số của ba mô hình và `routin
 
 ## Mã nguồn và dữ liệu
 
-- `src/` chứa phần dự báo, tìm đường và chạy thực nghiệm.
+- `src/` chứa phần dự báo, tìm đường, ví dụ bốn nút và chạy thực nghiệm.
 - `web/` chứa máy chủ FastAPI và giao diện.
-- `scripts/` chứa chương trình sinh dữ liệu, vẽ biểu đồ và dựng ví dụ bốn nút.
 - `tests/` chứa kiểm thử thuật toán và Web.
 - `data/nodes.csv` và `data/edges.csv` mô tả mạng mô phỏng gồm 25 nút và 80 cạnh có hướng.
+- `data/travel_history.csv` chứa 74.400 mẫu mô phỏng trong 30 ngày.
 
 Báo cáo Word được nộp riêng.

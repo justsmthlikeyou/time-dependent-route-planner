@@ -1,8 +1,8 @@
-# Dữ liệu và kết quả sinh khi chạy
-/data/travel_history.csv
+# Kết quả sinh khi chạy
 /outputs/
 
 # Báo cáo, tài liệu soạn riêng và thư mục làm việc
+/scripts/
 /*.docx
 /*.pdf
 /PLAN.md

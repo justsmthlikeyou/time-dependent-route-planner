@@ -1,0 +1,81 @@
+edge_id,u,v,road_name,distance_km,free_flow_speed_kmh,free_flow_time_min,profile_type,peak_delay_A,peak_center_mu,peak_sigma
+E01,N06,N05,Đường Ven hồ Tây,1.8,45.0,2.4,low_stable,0.3,455.0,24.0
+E02,N05,N06,Đường Ven hồ Tây,1.8,45.0,2.4,low_stable,0.25,455.0,24.0
+E03,N05,N09,Đường Hồ Điều hòa Tây,2.5,50.0,3.0,low_stable,0.3,455.0,24.0
+E04,N09,N05,Đường Hồ Điều hòa Tây,2.5,50.0,3.0,low_stable,0.25,455.0,24.0
+E05,N09,N13,Đường Hồ Điều hòa Đông,2.5,50.0,3.0,low_stable,0.3,455.0,24.0
+E06,N13,N09,Đường Hồ Điều hòa Đông,2.5,50.0,3.0,low_stable,0.25,455.0,24.0
+E07,N13,N18,Đại lộ Vành đai Bắc,2.5,50.0,3.0,low_stable,0.35,455.0,24.0
+E08,N18,N13,Đại lộ Vành đai Bắc,2.5,50.0,3.0,low_stable,0.3,455.0,24.0
+E09,N18,N23,Đường Vành đai Đông,2.5,50.0,3.0,low_stable,0.3,455.0,24.0
+E10,N23,N18,Đường Vành đai Đông,2.5,50.0,3.0,low_stable,0.25,455.0,24.0
+E11,N23,N25,Đường Ký túc xá,1.95,45.0,2.6,low_stable,0.35,458.0,22.0
+E12,N25,N23,Đường Ký túc xá,1.95,45.0,2.6,low_stable,0.3,458.0,22.0
+E13,N06,N11,Phố Tây Sơn,2.25,45.0,3.0,low_stable,0.35,456.0,22.0
+E14,N11,N06,Phố Tây Sơn,2.25,45.0,3.0,low_stable,0.3,456.0,22.0
+E15,N11,N15,Phố Chợ Cũ,2.25,45.0,3.0,low_stable,0.55,458.0,20.0
+E16,N15,N11,Phố Chợ Cũ,2.25,45.0,3.0,low_stable,0.45,458.0,20.0
+E17,N15,N20,Đường Chợ – Trường,2.48,48.0,3.1,high_peak,9.5,460.0,13.0
+E18,N20,N15,Đường Chợ – Trường,2.48,48.0,3.1,high_peak,6.5,460.0,14.0
+E19,N20,N25,Đường Cổng Trường – ĐH,2.48,48.0,3.1,high_peak,8.5,468.0,13.0
+E20,N25,N20,Đường Cổng Trường – ĐH,2.48,48.0,3.1,medium_peak,4.2,466.0,15.0
+E21,N06,N07,Đường Đô thị Tây Nam,1.8,45.0,2.4,low_stable,0.35,446.0,22.0
+E22,N07,N06,Đường Đô thị Tây Nam,1.8,45.0,2.4,low_stable,0.3,446.0,22.0
+E23,N07,N12,Đường Bệnh viện Tây,2.25,45.0,3.0,low_stable,0.5,446.0,20.0
+E24,N12,N07,Đường Bệnh viện Tây,2.25,45.0,3.0,low_stable,0.45,446.0,20.0
+E25,N12,N17,Đại lộ Bệnh viện Tây,2.4,48.0,3.0,medium_peak,4.8,442.0,13.5
+E26,N17,N12,Đại lộ Bệnh viện Tây,2.4,48.0,3.0,medium_peak,3.0,444.0,15.0
+E27,N17,N21,Đại lộ Bệnh viện Đông,2.64,48.0,3.3000000000000003,medium_peak,4.6,448.0,13.5
+E28,N21,N17,Đại lộ Bệnh viện Đông,2.64,48.0,3.3000000000000003,medium_peak,2.8,448.0,15.0
+E29,N21,N25,Đường Y tế – Đại học,2.9,50.0,3.48,medium_peak,2.5,450.0,14.5
+E30,N25,N21,Đường Y tế – Đại học,2.9,50.0,3.48,low_stable,0.7,450.0,20.0
+E31,N01,N02,Đường Ngoại ô Tây Bắc,2.4,45.0,3.2,low_stable,0.3,450.0,24.0
+E32,N02,N01,Đường Ngoại ô Tây Bắc,2.4,45.0,3.2,low_stable,0.3,450.0,24.0
+E33,N02,N03,Đường Ngoại ô Tây Nam,2.4,45.0,3.2,low_stable,0.3,450.0,24.0
+E34,N03,N02,Đường Ngoại ô Tây Nam,2.4,45.0,3.2,low_stable,0.3,450.0,24.0
+E35,N01,N04,Đường Công viên Tây,1.8,45.0,2.4,low_stable,0.25,450.0,24.0
+E36,N04,N01,Đường Công viên Tây,1.8,45.0,2.4,low_stable,0.25,450.0,24.0
+E37,N01,N05,Phố Tây Bắc,2.1,45.0,2.8,low_stable,0.35,452.0,22.0
+E38,N05,N01,Phố Tây Bắc,2.1,45.0,2.8,low_stable,0.3,452.0,22.0
+E39,N02,N06,Đường Bến xe Tây,2.1,45.0,2.8,low_stable,0.4,452.0,22.0
+E40,N06,N02,Đường Bến xe Tây,2.1,45.0,2.8,low_stable,0.35,452.0,22.0
+E41,N03,N07,Đường Làng Nghề,2.1,45.0,2.8,low_stable,0.35,450.0,22.0
+E42,N07,N03,Đường Làng Nghề,2.1,45.0,2.8,low_stable,0.3,450.0,22.0
+E43,N03,N08,Đường Vành đai Tây Nam,2.1,45.0,2.8,low_stable,0.3,450.0,24.0
+E44,N08,N03,Đường Vành đai Tây Nam,2.1,45.0,2.8,low_stable,0.25,450.0,24.0
+E45,N04,N05,Đường Công viên Nam,1.8,45.0,2.4,low_stable,0.3,452.0,24.0
+E46,N05,N04,Đường Công viên Nam,1.8,45.0,2.4,low_stable,0.25,452.0,24.0
+E47,N04,N09,Đường Ven công viên,2.7,45.0,3.6,low_stable,0.3,455.0,24.0
+E48,N09,N04,Đường Ven công viên,2.7,45.0,3.6,low_stable,0.25,455.0,24.0
+E49,N07,N08,Đường Khu Công nghiệp,1.8,45.0,2.4,low_stable,0.35,448.0,22.0
+E50,N08,N07,Đường Khu Công nghiệp,1.8,45.0,2.4,low_stable,0.3,448.0,22.0
+E51,N08,N12,Đường Công nghiệp Đông,2.8,42.0,4.0,low_stable,0.4,448.0,22.0
+E52,N12,N08,Đường Công nghiệp Đông,2.8,42.0,4.0,low_stable,0.35,448.0,22.0
+E53,N17,N22,Đường Đông Nam Tây,2.6,45.0,3.466666666666667,low_stable,0.45,450.0,22.0
+E54,N22,N17,Đường Đông Nam Tây,2.6,45.0,3.466666666666667,low_stable,0.4,450.0,22.0
+E55,N21,N22,Đường Đông Nam Bắc,1.8,40.0,2.7,low_stable,0.4,452.0,22.0
+E56,N22,N21,Đường Đông Nam Bắc,1.8,40.0,2.7,low_stable,0.35,452.0,22.0
+E57,N22,N24,Đường Ga Đông Nam,2.7,45.0,3.6,low_stable,0.35,455.0,24.0
+E58,N24,N22,Đường Ga Đông Nam,2.7,45.0,3.6,low_stable,0.3,455.0,24.0
+E59,N21,N24,Đường Ga Đông Tây,2.6,45.0,3.466666666666667,low_stable,0.45,454.0,22.0
+E60,N24,N21,Đường Ga Đông Tây,2.6,45.0,3.466666666666667,low_stable,0.4,454.0,22.0
+E61,N24,N25,Đường Ga – Đại học,2.25,45.0,3.0,low_stable,0.45,456.0,22.0
+E62,N25,N24,Đường Ga – Đại học,2.25,45.0,3.0,low_stable,0.4,456.0,22.0
+E63,N05,N10,Phố Hồ Tây Nam,2.55,42.5,3.6,low_stable,0.55,456.0,20.0
+E64,N10,N05,Phố Hồ Tây Nam,2.55,42.5,3.6,low_stable,0.5,456.0,20.0
+E65,N10,N11,Phố Nối Bắc – Trung,1.8,36.0,3.0,low_stable,0.6,456.0,20.0
+E66,N11,N10,Phố Nối Bắc – Trung,1.8,36.0,3.0,low_stable,0.55,456.0,20.0
+E67,N10,N14,Phố Cầu Vượt Tây,2.7,36.0,4.5,medium_peak,3.2,456.0,15.0
+E68,N14,N10,Phố Cầu Vượt Tây,2.7,36.0,4.5,medium_peak,2.8,456.0,15.0
+E69,N14,N19,Đường Công nghệ Bắc,2.85,38.0,4.5,medium_peak,3.2,458.0,15.0
+E70,N19,N14,Đường Công nghệ Bắc,2.85,38.0,4.5,medium_peak,2.8,458.0,15.0
+E71,N15,N14,Đường Cầu Vượt Chợ,2.4,36.0,4.0,high_peak,8.0,462.0,13.0
+E72,N14,N15,Đường Cầu Vượt Chợ,2.4,36.0,4.0,medium_peak,3.8,460.0,14.0
+E73,N19,N23,Đường Công nghệ – KTX,2.64,48.0,3.3000000000000003,low_stable,0.7,458.0,20.0
+E74,N23,N19,Đường Công nghệ – KTX,2.64,48.0,3.3000000000000003,low_stable,0.6,458.0,20.0
+E75,N11,N16,Phố Nối Trung – Nam,3.84,36.0,6.3999999999999995,medium_peak,3.0,454.0,15.0
+E76,N16,N11,Phố Nối Trung – Nam,3.84,36.0,6.3999999999999995,medium_peak,2.5,454.0,15.0
+E77,N15,N16,Phố Chợ Nam,1.8,36.0,3.0,high_peak,8.0,462.0,13.0
+E78,N16,N15,Phố Chợ Nam,1.8,36.0,3.0,medium_peak,4.5,460.0,14.0
+E79,N16,N21,Đường Thương mại Đông,2.7,45.0,3.6,high_peak,7.5,468.0,13.0
+E80,N21,N16,Đường Thương mại Đông,2.7,45.0,3.6,medium_peak,3.2,458.0,15.0

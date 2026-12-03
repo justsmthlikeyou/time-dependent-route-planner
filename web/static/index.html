@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Tìm đường theo thời gian · Mô phỏng A*</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <div>
+        <h1>Tìm đường theo thời gian</h1>
+        <p class="subtitle">Hồi quy tuyến tính dự báo thời gian di chuyển &amp; Thuật toán TD-A* (chạy ngoại tuyến 100%)</p>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <form id="route-form" class="route-form" aria-label="Thiết lập mô phỏng">
+      <label><span class="field-label"><i class="pin start"></i>Điểm đi</span><select id="origin" required></select></label>
+      <label><span class="field-label"><i class="pin end"></i>Điểm đến</span><select id="destination" required></select></label>
+      <label><span class="field-label">Giờ xuất phát</span><input id="departure" type="time" min="06:30" max="08:40" step="60" value="06:40" required></label>
+      <label><span class="field-label">Mô hình dự báo</span><select id="model" required></select></label>
+      <button class="primary" id="run" type="submit">Chạy mô phỏng</button>
+      <div class="quick-times" id="presets"><span>Kịch bản mẫu</span></div>
+    </form>
+    <p class="error" id="error" role="alert" hidden></p>
+    <div class="workspace">
+      <section class="card map-card" aria-labelledby="map-heading">
+        <div class="card-heading">
+          <div>
+            <h2 id="map-heading">Bản đồ mạng đường</h2>
+            <p>25 nút <span class="sep">·</span> 80 cạnh có hướng <span class="sep">·</span> <span id="traffic-clock">Màu nền lúc 06:40</span></p>
+          </div>
+          <span id="map-status" class="status" role="status">Sẵn sàng</span>
+        </div>
+        <div class="map-surface" tabindex="0" role="region" aria-label="Bản đồ mạng đường, có thể cuộn ngang trên màn hình nhỏ">
+          <svg id="network" role="img" aria-label="Bản đồ mạng đường 25 nút" aria-describedby="map-caption"></svg>
+        </div>
+        <div class="map-notes">
+          <ul class="legend" aria-label="Chú giải bản đồ">
+            <li><i class="swatch traffic-free"></i>Thoáng</li>
+            <li><i class="swatch traffic-mod"></i>Kẹt vừa</li>
+            <li><i class="swatch traffic-heavy"></i>Kẹt nặng</li>
+            <li><i class="dot active"></i>Đang xét</li>
+            <li><i class="dot waiting"></i>Đang chờ</li>
+            <li><i class="dot visited"></i>Đã xét</li>
+            <li><i class="prior-edge"></i>Cạnh vừa xét</li>
+            <li><i class="chosen-edge"></i>Đường tạm tốt nhất</li>
+            <li><i class="line"></i>Tuyến kết quả</li>
+          </ul>
+          <p id="map-caption">Chọn một đoạn đường để xem dự báo của 3 mô hình.</p>
+        </div>
+        <div class="transport" role="group" aria-label="Điều khiển từng bước">
+          <span id="step-count">Chưa bắt đầu</span>
+          <label class="speed-box">Tốc độ
+            <select id="speed" aria-label="Tốc độ phát">
+              <option value="400">Nhanh (0.4s)</option>
+              <option value="1000" selected>Vừa (1.0s)</option>
+              <option value="2500">Chậm (2.5s)</option>
+            </select>
+          </label>
+          <button type="button" id="reset-step" disabled>|&lt; Về đầu</button>
+          <button type="button" id="prev" disabled>&lt; Lùi</button>
+          <button type="button" id="play" disabled>Phát</button>
+          <button type="button" id="next" disabled>Tiếp &gt;</button>
+          <button type="button" id="finish" disabled>&gt;| Cuối</button>
+        </div>
+        <section class="result" id="result" hidden aria-label="Tuyến kết quả">
+          <h3>Tuyến tìm được</h3>
+          <p id="result-route"></p>
+          <dl class="result-times">
+            <div><dt>Thời gian dự báo</dt><dd id="result-duration"></dd></div>
+            <div><dt>Dự kiến đến đích</dt><dd id="result-arrival"></dd></div>
+            <div><dt>Số nút mở rộng</dt><dd id="result-expanded"></dd></div>
+          </dl>
+        </section>
+      </section>
+      <aside class="inspector" aria-label="Chi tiết mô phỏng">
+        <section class="card inspect-card">
+          <div class="section-title">
+            <h2>Các bước của A*</h2>
+            <span class="node-pill">Đang xét: <b id="current-node">—</b></span>
+          </div>
+          <h3 id="inspector-title">Sẵn sàng mô phỏng</h3>
+          <p id="explanation" aria-live="polite">Chọn điểm đi, điểm đến và giờ xuất phát, rồi bấm Chạy mô phỏng.</p>
+          <dl class="clock-row" aria-label="Ba đồng hồ của TD-A*">
+            <div><dt>Xuất phát (t₀)</dt><dd id="clock-departure">—</dd></div>
+            <div><dt>Đến nút (tᵤ)</dt><dd id="clock-arrival">—</dd></div>
+            <div><dt>Tra bảng</dt><dd id="clock-eval">—</dd></div>
+          </dl>
+          <dl class="metrics">
+            <div><dt><b>g</b> Đã đi</dt><dd id="g">—</dd></div>
+            <div><dt><b>h</b> Ước lượng</dt><dd id="h">—</dd></div>
+            <div><dt><b>f</b> Tổng</dt><dd id="f">—</dd></div>
+          </dl>
+          <details class="sets"><summary>Hàng đợi và nút đã xét</summary><h4>Đang chờ (Open)</h4><div id="open-set">—</div><h4>Đã xét (Closed)</h4><div id="closed-set">—</div></details>
+        </section>
+        <section class="card inspect-card compare-card">
+          <div class="section-title compare-head">
+            <h2>So sánh 3 mô hình</h2>
+            <select id="test-day" aria-label="Ngày kiểm tra">
+              <option value="">TB 5 ngày (26–30)</option>
+              <option value="26">Ngày 26</option>
+              <option value="27">Ngày 27</option>
+              <option value="28">Ngày 28</option>
+              <option value="29">Ngày 29</option>
+              <option value="30">Ngày 30</option>
+            </select>
+          </div>
+          <div id="compare-body" class="compare-body">Đang tải bảng so sánh…</div>
+          <p id="compare-note" class="compare-note"></p>
+        </section>
+        <section class="card inspect-card forecast">
+          <div class="section-title"><h2>Dự báo thời gian qua cạnh</h2></div>
+          <div id="edge-info">Chọn một đoạn đường trên bản đồ để xem thời gian đi qua theo giờ vào đoạn.</div>
+          <div id="profile"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+node_id,name,x,y,zone_type
+N01,Khu Đô thị Tây Bắc,0.8,5.6,residential
+N02,Bến xe Tây,0.7,3.6,bypass
+N03,Làng Nghề Tây Nam,0.8,1.5,residential
+N04,Công viên Tây Bắc,2.1,6.4,bypass
+N05,Ngã tư Ven hồ Tây,2.6,5.1,bypass
+N06,Khu dân cư Tây,2.6,3.5,residential
+N07,Khu đô thị Nam,2.6,1.9,residential
+N08,Khu Công nghiệp Nam,2.2,0.5,residential
+N09,Hồ Điều hòa Tây,4.6,6.0,bypass
+N10,Ngã tư Phố Bắc,4.6,4.6,residential
+N11,Ngã tư Phố cổ,4.6,3.2,residential
+N12,Bệnh viện Đa khoa,4.6,1.4,hospital
+N13,Hồ Điều hòa Đông,6.7,6.2,bypass
+N14,Cầu Vượt Bắc,6.6,4.8,bypass
+N15,Chợ Trung tâm,6.7,3.3,market
+N16,Phố Thương mại,6.6,2.0,market
+N17,Đại lộ Bệnh viện,6.7,0.7,hospital
+N18,Đường Vành đai Đông,8.9,6.0,bypass
+N19,Khu Công nghệ Cao,8.8,4.6,bypass
+N20,Cổng Trường cấp 3,9.0,3.3,school
+N21,Trung tâm Y tế,8.9,1.9,hospital
+N22,Khu Dân cư Đông Nam,9.0,0.6,residential
+N23,Ký túc xá,11.1,5.2,university
+N24,Ga Đường sắt Đông,11.2,1.6,bypass
+N25,Trường Đại học Đông,11.3,3.4,university

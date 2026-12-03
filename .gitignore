@@ -1,0 +1,32 @@
+# Dữ liệu và kết quả sinh khi chạy
+/data/travel_history.csv
+/outputs/
+
+# Báo cáo, tài liệu soạn riêng và thư mục làm việc
+/*.docx
+/*.pdf
+/PLAN.md
+/source/
+~$*
+
+# Môi trường Python và cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Cấu hình và khóa cục bộ
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# Tệp của trình soạn thảo và hệ điều hành
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

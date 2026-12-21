@@ -3,123 +3,148 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <title>Tìm đường theo thời gian · Mô phỏng A*</title>
+  <meta name="theme-color" content="#202c40">
+  <title>TD-A* · Tìm đường theo thời gian</title>
   <link rel="stylesheet" href="/static/style.css">
-  <script defer src="/static/app.js"></script>
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="/static/math.css">
+  <script src="/static/vendor/katex/katex.min.js"></script>
+  <script type="module" src="/static/app.js"></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="wrap mast-inner">
-      <div>
-        <h1>Tìm đường theo thời gian</h1>
-        <p class="subtitle">Hồi quy tuyến tính dự báo thời gian di chuyển &amp; Thuật toán TD-A* (chạy ngoại tuyến 100%)</p>
+<header><div class="wrap bar">
+  <a class="brand" href="#simulation" aria-label="TD-A* về mô phỏng">
+    <svg viewBox="-30 -30 60 60" aria-hidden="true"><g stroke="currentColor" fill="none">
+      <circle r="21"/><circle r="24"/><path d="M-16-16 16 16M16-16-16 16"/>
+      <path d="M0-29 5-5 29 0 5 5 0 29-5 5-29 0-5-5Z"/>
+      <path fill="currentColor" d="M0-29 5-5 0 0-5 5-29 0H0V29L5 5 0 0H29L5-5 0 0Z"/>
+    </g></svg> TD-A*</a>
+  <nav aria-label="Điều hướng chính">
+    <a href="#simulation">Mô phỏng A*</a><a href="#profile">Hồi quy ML</a>
+    <a href="#compare">Thực nghiệm</a><a href="#theory">Lý thuyết</a>
+  </nav>
+  <button id="presentation" title="Bật hoặc tắt trình chiếu (F)">Trình chiếu</button>
+</div></header>
+<main class="wrap">
+  <p id="error" role="alert" hidden></p>
+  <section id="simulation" class="view">
+    <form id="route-form" class="settings">
+      <h1>Tìm đường theo thời gian</h1>
+      <div id="route-fields" class="fields">
+        <label>Điểm đi<select id="origin" required></select></label>
+        <label>Điểm đến<select id="destination" required></select></label>
+        <label>Xuất phát<input id="departure" type="time" min="06:30" max="08:40" value="06:40" required></label>
+        <label>Mô hình dự báo<select id="model"></select></label>
       </div>
-    </div>
-  </header>
-  <main class="wrap">
-    <form id="route-form" class="route-form" aria-label="Thiết lập mô phỏng">
-      <label><span class="field-label"><i class="pin start"></i>Điểm đi</span><select id="origin" required></select></label>
-      <label><span class="field-label"><i class="pin end"></i>Điểm đến</span><select id="destination" required></select></label>
-      <label><span class="field-label">Giờ xuất phát</span><input id="departure" type="time" min="06:30" max="08:40" step="60" value="06:40" required></label>
-      <label><span class="field-label">Mô hình dự báo</span><select id="model" required></select></label>
-      <button class="primary" id="run" type="submit">Chạy mô phỏng</button>
-      <div class="quick-times" id="presets"><span>Kịch bản mẫu</span></div>
+      <div id="small-fields" class="fields" hidden>
+        <strong>Nhà → Trường</strong><label>Xuất phát<select id="small-time"><option value="425">07:05</option><option value="440">07:20</option></select></label>
+      </div>
+      <button type="button" id="samples" popovertarget="presets">Kịch bản ▾</button>
+      <div id="presets" popover></div>
+      <button id="run" class="primary" disabled>Chạy mô phỏng</button>
     </form>
-    <p class="error" id="error" role="alert" hidden></p>
     <div class="workspace">
-      <section class="card map-card" aria-labelledby="map-heading">
-        <div class="card-heading">
-          <div>
-            <h2 id="map-heading">Bản đồ mạng đường</h2>
-            <p>25 nút <span class="sep">·</span> 80 cạnh có hướng <span class="sep">·</span> <span id="traffic-clock">Màu nền lúc 06:40</span></p>
+      <section id="map" class="panel">
+        <div class="map-head">
+          <div class="seg" aria-label="Chọn mạng" role="group">
+            <button id="four" aria-pressed="false">Ví dụ 4 nút</button><button id="city" aria-pressed="true">Mạng 25 nút</button>
           </div>
-          <span id="map-status" class="status" role="status">Sẵn sàng</span>
+          <div class="legend"><span>Đang xét</span><span>Chờ</span><span>Đã xét</span><span>Cạnh xét</span></div>
+          <button class="plain" popovertarget="options">Bản đồ ▾</button>
+          <div popover id="options"><label><input type="checkbox" id="map-zoom"> Phóng to bản đồ</label>
+            <label id="traffic-label"><input type="checkbox" id="traffic-toggle"> Hiện mức ùn tắc</label>
+            <small id="network-stats"></small></div>
         </div>
-        <div class="map-surface" tabindex="0" role="region" aria-label="Bản đồ mạng đường, có thể cuộn ngang trên màn hình nhỏ">
-          <svg id="network" role="img" aria-label="Bản đồ mạng đường 25 nút" aria-describedby="map-caption"></svg>
+        <div id="surface"><svg id="network" role="group" aria-label="Đồ thị tìm kiếm"></svg></div>
+        <div id="traffic-clock" hidden></div>
+        <div class="transport">
+          <button id="reset-step" title="Về đầu" aria-label="Về đầu">↺</button>
+          <button id="prev" title="Lùi (←)" aria-label="Lùi"><svg viewBox="0 0 24 24"><path d="M3 3H5V21H3ZM20 4 8 12 20 20Z"/></svg></button>
+          <button id="play" aria-label="Phát" title="Phát hoặc dừng (Space)">
+            <svg viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg></button>
+          <button id="next" title="Tiến (→)" aria-label="Tiến"><svg viewBox="0 0 24 24"><path d="M21 3H19V21H21ZM4 4 16 12 4 20Z"/></svg></button>
+          <div class="track"><input id="timeline" type="range" min="0" max="1" value="0" aria-label="Vị trí phát"><div id="marks"></div></div>
+          <output id="position" for="timeline"></output>
+          <button id="finish" title="Đến kết quả" aria-label="Đến kết quả"><svg viewBox="0 0 24 24"><path d="M2 4 10 12 2 20ZM11 4 19 12 11 20ZM20 3H22V21H20Z"/></svg></button>
+          <select id="mode" aria-label="Mức chi tiết"><option value="node">Theo nút</option><option value="edge">Theo cạnh</option></select>
+          <select id="speed" aria-label="Tốc độ phát"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
         </div>
-        <div class="map-notes">
-          <ul class="legend" aria-label="Chú giải bản đồ">
-            <li><i class="swatch traffic-free"></i>Thoáng</li>
-            <li><i class="swatch traffic-mod"></i>Kẹt vừa</li>
-            <li><i class="swatch traffic-heavy"></i>Kẹt nặng</li>
-            <li><i class="dot active"></i>Đang xét</li>
-            <li><i class="dot waiting"></i>Đang chờ</li>
-            <li><i class="dot visited"></i>Đã xét</li>
-            <li><i class="prior-edge"></i>Cạnh vừa xét</li>
-            <li><i class="chosen-edge"></i>Đường tạm tốt nhất</li>
-            <li><i class="line"></i>Tuyến kết quả</li>
-          </ul>
-          <p id="map-caption">Chọn một đoạn đường để xem dự báo của 3 mô hình.</p>
-        </div>
-        <div class="transport" role="group" aria-label="Điều khiển từng bước">
-          <span id="step-count">Chưa bắt đầu</span>
-          <label class="speed-box">Tốc độ
-            <select id="speed" aria-label="Tốc độ phát">
-              <option value="400">Nhanh (0.4s)</option>
-              <option value="1000" selected>Vừa (1.0s)</option>
-              <option value="2500">Chậm (2.5s)</option>
-            </select>
-          </label>
-          <button type="button" id="reset-step" disabled>|&lt; Về đầu</button>
-          <button type="button" id="prev" disabled>&lt; Lùi</button>
-          <button type="button" id="play" disabled>Phát</button>
-          <button type="button" id="next" disabled>Tiếp &gt;</button>
-          <button type="button" id="finish" disabled>&gt;| Cuối</button>
-        </div>
-        <section class="result" id="result" hidden aria-label="Tuyến kết quả">
-          <h3>Tuyến tìm được</h3>
-          <p id="result-route"></p>
-          <dl class="result-times">
-            <div><dt>Thời gian dự báo</dt><dd id="result-duration"></dd></div>
-            <div><dt>Dự kiến đến đích</dt><dd id="result-arrival"></dd></div>
-            <div><dt>Số nút mở rộng</dt><dd id="result-expanded"></dd></div>
-          </dl>
-        </section>
       </section>
-      <aside class="inspector" aria-label="Chi tiết mô phỏng">
-        <section class="card inspect-card">
-          <div class="section-title">
-            <h2>Các bước của A*</h2>
-            <span class="node-pill">Đang xét: <b id="current-node">—</b></span>
-          </div>
-          <h3 id="inspector-title">Sẵn sàng mô phỏng</h3>
-          <p id="explanation" aria-live="polite">Chọn điểm đi, điểm đến và giờ xuất phát, rồi bấm Chạy mô phỏng.</p>
-          <dl class="clock-row" aria-label="Ba đồng hồ của TD-A*">
-            <div><dt>Xuất phát (t₀)</dt><dd id="clock-departure">—</dd></div>
-            <div><dt>Đến nút (tᵤ)</dt><dd id="clock-arrival">—</dd></div>
-            <div><dt>Tra bảng</dt><dd id="clock-eval">—</dd></div>
-          </dl>
-          <dl class="metrics">
-            <div><dt><b>g</b> Đã đi</dt><dd id="g">—</dd></div>
-            <div><dt><b>h</b> Ước lượng</dt><dd id="h">—</dd></div>
-            <div><dt><b>f</b> Tổng</dt><dd id="f">—</dd></div>
-          </dl>
-          <details class="sets"><summary>Hàng đợi và nút đã xét</summary><h4>Đang chờ (Open)</h4><div id="open-set">—</div><h4>Đã xét (Closed)</h4><div id="closed-set">—</div></details>
-        </section>
-        <section class="card inspect-card compare-card">
-          <div class="section-title compare-head">
-            <h2>So sánh 3 mô hình</h2>
-            <select id="test-day" aria-label="Ngày kiểm tra">
-              <option value="">TB 5 ngày (26–30)</option>
-              <option value="26">Ngày 26</option>
-              <option value="27">Ngày 27</option>
-              <option value="28">Ngày 28</option>
-              <option value="29">Ngày 29</option>
-              <option value="30">Ngày 30</option>
-            </select>
-          </div>
-          <div id="compare-body" class="compare-body">Đang tải bảng so sánh…</div>
-          <p id="compare-note" class="compare-note"></p>
-        </section>
-        <section class="card inspect-card forecast">
-          <div class="section-title"><h2>Dự báo thời gian qua cạnh</h2></div>
-          <div id="edge-info">Chọn một đoạn đường trên bản đồ để xem thời gian đi qua theo giờ vào đoạn.</div>
-          <div id="profile"></div>
-        </section>
+      <aside id="inspector" class="panel">
+        <div id="calculation" aria-live="polite"></div>
+        <div id="detail" hidden></div>
       </aside>
     </div>
-  </main>
+    <div class="queues">
+      <section class="panel queue">
+        <div class="section-head"><h2>Hàng đợi OPEN</h2><span id="open-count"></span>
+          <small>Ưu tiên f nhỏ nhất · phút</small>
+          <div id="density" class="seg" role="group" aria-label="Hiển thị hàng đợi">
+            <button aria-pressed="true" id="full">Đầy đủ</button><button aria-pressed="false" id="compact">Tinh gọn</button>
+          </div>
+        </div>
+        <div id="open-set"></div>
+      </section>
+      <section class="panel queue">
+        <div class="section-head"><h2>Tập CLOSED</h2><button class="plain" id="closed-count"></button></div>
+        <div id="closed-set"></div><p id="upcoming"></p>
+      </section>
+    </div>
+  </section>
+  <section class="view" id="profile-view" hidden></section>
+  <section class="view" id="compare-view" hidden></section>
+  <section class="view" id="theory" hidden>
+    <div class="page-title"><h1>TD-A* hoạt động thế nào?</h1><a href="#simulation">← Quay về bước A*</a></div>
+    <div class="reading">
+      <aside>
+        <a href="#theory/weight">01 · Trọng số theo giờ</a>
+        <a href="#theory/heuristic">02 · Chi phí và heuristic</a>
+        <a href="#theory/queue">03 · OPEN và CLOSED</a>
+        <a href="#theory/parent">04 · Đổi cha và chốt đích</a>
+        <a href="#theory/fifo">05 · Nội suy và FIFO</a>
+        <a href="#theory/eval">06 · Đọc thực nghiệm</a>
+        <a href="#simulation">← Quay về bước A*</a>
+      </aside>
+      <div class="article panel">
+        <article id="weight">
+          <h2>Vì sao cùng một con đường lại có hai chi phí?</h2>
+          <p>Xe rời Nhà lúc 07:20 và tới Chợ sau 5 phút. Cạnh Chợ → Trường mất 7 phút nếu vào lúc 07:20, nhưng mất 12 phút khi xe thực sự tới Chợ lúc 07:25.</p>
+          <p class="formula">tᵤ = t₀ + g(u) &nbsp; · &nbsp; g′(v) = g(u) + w(u,v,tᵤ)</p>
+          <p>Ví dụ 4 nút dùng bảng tính tay. Trên mạng 25 nút, nhóm học thời gian cho từng cạnh có hướng bằng hồi quy. Hai mô hình đường thẳng dùng gradient descent do nhóm cài. Mô hình siêu phẳng dùng LinearRegression của scikit-learn với 5 đặc trưng. <a href="#profile">Xem cách tính trọng số</a></p>
+        </article>
+        <article id="heuristic">
+          <h2>A* đang ưu tiên điều gì?</h2>
+          <p class="formula">f(n) = g(n) + h(n)</p>
+          <p>g là số phút ít nhất đã biết để tới n. h là cận dưới cho thời gian còn lại. f ước lượng tổng thời gian qua n. Tại Nhà, g = 0 và h ≈ 9,848 phút, nên f ≈ 9,848 phút.</p>
+          <p>Nhóm lấy khoảng cách thẳng từ n tới đích nhân hệ số nhỏ nhất trên mạng. Hệ số của mỗi cạnh có độ dài thẳng dương bằng thời gian đường vắng chia cho khoảng cách thẳng giữa hai đầu cạnh. Khoảng cách thẳng thỏa bất đẳng thức tam giác và chi phí luôn ít nhất bằng thời gian đường vắng, nên h(u) ≤ w(u,v,t) + h(v). Tại đích, h = 0.</p>
+        </article>
+        <article id="queue">
+          <h2>Vì sao chọn nút này?</h2>
+          <p>OPEN hiển thị mỗi nút đang chờ cùng chi phí tốt nhất đã biết. Thuật toán bỏ qua bản ghi cũ, lấy nút có f nhỏ nhất, nếu hòa thì xét h rồi mã nút. Số làm tròn chỉ dùng để đọc.</p>
+          <p>CLOSED chứa các nút đã chốt. Chỉ các lần lấy nút hợp lệ và xét cạnh đi ra mới tăng bộ đếm mở rộng. Khi đích được lấy ra, nó thuộc CLOSED nhưng không tăng bộ đếm đó.</p>
+        </article>
+        <article id="parent">
+          <h2>Khi nào đổi đường và khi nào dừng?</h2>
+          <p>Với nút chưa đóng, nếu chưa biết đường thì thêm vào OPEN. Nếu g′ nhỏ hơn g cũ thì cập nhật cha, g và f. Các trường hợp còn lại giữ nguyên.</p>
+          <p class="formula">Qua Chợ · 5 + 12 = 17 phút<br>Qua Hồ · 7 + 7 = 14 phút</p>
+          <p>Khởi hành 07:20, Trường được phát hiện qua Chợ trước, sau đó đổi cha sang Hồ. Chỉ khi lấy Trường hợp lệ khỏi OPEN mới kết thúc. Truy ngược Trường → Hồ → Nhà rồi đảo thứ tự để lấy tuyến đi. Nếu OPEN cạn trước khi tới đích, không có đường.</p>
+        </article>
+        <article id="fifo">
+          <h2>Nội suy và FIFO có vai trò gì?</h2>
+          <p>Chi phí dự báo được chặn dưới theo thời gian đường vắng. Tiếp theo, bảng giờ ra được hiệu chỉnh để xe vào cùng cạnh muộn hơn không ra trước xe vào sớm hơn. Điều này cho phép ưu tiên nhãn đến sớm nhất tại mỗi nút.</p>
+          <p class="formula">A(t) = t + w(t) &nbsp; · &nbsp; t₁ ≤ t₂ ⇒ A(t₁) ≤ A(t₂)</p>
+          <p>Nếu giờ vào nằm giữa hai mốc, nội suy tuyến tính giờ ra rồi trừ giờ vào. Ví dụ ở cạnh Chợ → Trường, giờ vào 07:10 và 07:20 tương ứng giờ ra 07:16 và 07:27. Vào lúc 07:15 thì ra lúc 07:21:30, tức mất 6,5 phút. Với mạng 25 nút, sau 09:00 hệ thống dùng chi phí tại 09:00.</p>
+        </article>
+        <article id="eval">
+          <h2>Đọc kết quả thực nghiệm</h2>
+          <p>Ở ví dụ Nhà → Trường lúc 07:20, cố định chi phí theo giờ khởi hành cho dự báo 5 + 7 = 12 phút. Tuyến đó đi theo bảng hết 17 phút. TD-A* chọn qua Hồ mất 14 phút và tiết kiệm 3 phút.</p>
+          <p>Trên mạng lớn, thời gian kiểm tra là thời gian đi theo bảng mô phỏng của ngày đã chọn. Lấy thời gian đó trừ thời gian của tuyến tham chiếu biết trước dữ liệu ngày để đo mức chênh lệch. Tiết kiệm bằng thời gian kiểm tra của cách cố định trừ thời gian kiểm tra của TD-A*. Giá trị âm nghĩa là TD-A* đi chậm hơn trong trường hợp đó.</p>
+          <p>Trang <a href="#compare">Thực nghiệm</a> trình bày một truy vấn. Bộ kiểm chứng thuật toán gồm 4 cặp điểm × 14 giờ xuất phát × 3 mô hình, đối chiếu với tìm kiếm dùng h = 0.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="listing"><form method="dialog"><button class="plain">Đóng</button></form><div id="list-body"></div></dialog>
 </body>
 </html>

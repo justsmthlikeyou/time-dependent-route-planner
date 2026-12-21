@@ -1,5 +1,6 @@
 """Web mô phỏng tìm đường. Chạy từ thư mục dự án: python -m uvicorn web.app:app"""
 
+import mimetypes
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from src.config import (
     DATA_DIR, DEPARTURE_END_MIN, DEPARTURE_START_MIN, MODEL_KEYS, MODEL_NAMES,
     OD_PAIRS, TEST_DAYS, TIME_END_MIN, TIME_GRID_1MIN, TIME_START_MIN, format_minutes,
 )
+from src.four_node_example import make_four_node_example
 from src.graph_network import load_network
 from src.linear_regression import train_all_models
 from src.routing import estimate_remaining_time, run_shortest_path
@@ -19,6 +21,8 @@ from src.simulator import build_day_tables, evaluate_route_actual_time
 from src.travel_time import get_travel_time
 
 STATIC_DIR = Path(__file__).with_name("static")
+# Một số máy Windows đăng ký .mjs là text/plain, khiến trình duyệt chặn module.
+mimetypes.add_type("text/javascript", ".mjs")
 
 PRESETS = [
     {"label": "06:40 · Thấp điểm", "time_str": "06:40", "departure_min": 400, "start": "N06", "goal": "N25"},
@@ -110,6 +114,29 @@ def get_graph():
     }
 
 
+@app.get("/api/example/four")
+def four_node_example(departure: int = 425):
+    if departure not in (425, 440):
+        raise HTTPException(422, "Ví dụ tính tay dùng mốc 07:05 hoặc 07:20.")
+    network, tables = make_four_node_example()
+    route = run_shortest_path(network, "Nhà", "Trường", departure, tables, record_trace=True)
+    for step in route["steps"]:
+        minute = step["current_arrival_min"]
+        step["example_costs"] = {k: get_travel_time(t, minute) for k, t in tables.items()}
+        step["eval_time_min"] = min(445, minute)
+        step["eval_time_raw"] = step["eval_time_min"]
+        step["eval_time_str"] = format_minutes(step["eval_time_min"])
+        for edge in step["relaxed_edges"]:
+            edge["eval_time_min"] = step["eval_time_min"]
+            edge["eval_time_str"] = step["eval_time_str"]
+    return {
+        "nodes": list(network["nodes"].values()),
+        "edges": list(network["edges"].values()),
+        "departure_costs": route["steps"][0]["example_costs"],
+        "route": route,
+    }
+
+
 @app.get("/api/traffic-snapshot")
 def get_traffic_snapshot(time_min: float, model: str = "linear_2phase"):
     if not TIME_START_MIN <= time_min <= TIME_END_MIN:
@@ -122,6 +149,7 @@ def get_traffic_snapshot(time_min: float, model: str = "linear_2phase"):
         ratio = cost / w_free
         edges_info[edge_id] = {
             "travel_time_min": round(cost, 3),
+            "cost_raw": cost,
             "free_flow_time_min": round(w_free, 3),
             "ratio": round(ratio, 3),
             "level": _congestion_level(ratio),
@@ -227,6 +255,13 @@ def get_edge_profile(edge_id: str):
         "free_flow_time_min": road["free_flow_time_min"],
         "minutes": TIME_GRID_1MIN,
         "predictions": predictions,
+        "params": {k: app.state.models[k]["edge_params"][edge_id] for k in MODEL_KEYS},
+        "raw_predictions": {
+            k: app.state.models[k]["raw_1min_grid"][edge_id].tolist() for k in MODEL_KEYS
+        },
+        "clean_predictions": {
+            k: app.state.models[k]["clean_1min_grid"][edge_id].tolist() for k in MODEL_KEYS
+        },
         "model_names": MODEL_NAMES,
         "train_points": history_data["train_points"],
         "train_mean": history_data["train_mean"],

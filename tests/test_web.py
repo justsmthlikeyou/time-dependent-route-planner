@@ -188,3 +188,94 @@ def test_api_edge_profile_and_404(web_server):
 
     st_404, _ = _get(web_server, "/api/edge-profile/E999")
     assert st_404 == 404
+
+
+def test_four_node_web_example(web_server):
+    for minute, via, duration in [(425, "Chợ", 11), (440, "Hồ", 14)]:
+        status, body = _get(web_server, f"/api/example/four?departure={minute}")
+        assert status == 200
+        data = json.loads(body)
+        assert len(data["nodes"]) == len(data["edges"]) == 4
+        route = data["route"]
+        assert route["path"] == ["Nhà", via, "Trường"]
+        assert route["total_predicted_min"] == duration
+        if minute == 440:
+            assert data["departure_costs"]["V02"] == 7
+            assert route["steps"][2]["relaxed_edges"][0]["edge_cost"] == 12
+    assert _get(web_server, "/api/example/four?departure=435")[0] == 422
+
+
+def test_trace_edge_state(web_server):
+    from collections import Counter
+
+    _, body = _get(web_server, "/api/route?start=N06&goal=N25&departure=440&model=linear_hyperplane")
+    route = json.loads(body)
+    steps = route["steps"]
+    assert route["nodes_expanded"] == 16
+    assert len(steps[-1]["closed_set"]) == 17
+    assert len(steps[-1]["open_set"]) == 6
+    assert max(len(s["open_set"]) for s in steps) == 11
+    parents, counts = {}, Counter()
+    for step in steps:
+        assert step["current_arrival_min"] == round(step["current_arrival_raw"], 4)
+        assert step["eval_time_raw"] == min(540, step["current_arrival_raw"])
+        for edge in step["relaxed_edges"]:
+            v = edge["v"]
+            assert edge["previous_parent"] == parents.get(v)
+            counts[edge["status"]] += 1
+            if edge["status"] in {"updated", "pushed"}:
+                parents[v] = edge["u"]
+            if v == "N10" and edge["u"] == "N05":
+                assert edge["previous_parent"] == "N11"
+        if step["relaxed_edges"]:
+            assert edge["open_after_ids"] == [r["node"] for r in step["open_set"]]
+        assert parents == step["parents"]
+    assert counts == dict(updated=2, pushed=22, skipped_worse=8, skipped_closed=19)
+    assert [s["current_node"] for s in steps[-3:]] == ["N23", "N20", "N25"]
+
+
+def test_trace_precision():
+    from src.graph_network import make_network
+    from src.routing import run_shortest_path
+
+    nodes = [{"node_id": n, "name": n} for n in "SABCDG"]
+    edges = [dict(u="S", v=n, edge_id=n, free_flow_time_min=1) for n in "ABCD"]
+    table = {n: (lambda t, w=w: w) for n, w in zip("ABCD", [2 + 5e-10, 2, 2, 1])}
+    h = dict.fromkeys("SABCG", 0) | {"D": 1}
+    route = run_shortest_path(make_network(nodes, edges), "S", "G", 400, table,
+                              record_trace=True, heuristics=h)
+    first = route["steps"][1]["relaxed_edges"]
+    assert first[-1]["open_after_ids"] == ["B", "C", "D", "A"]
+    assert first[0]["priority_raw"]["f"] > first[1]["priority_raw"]["f"]
+    assert route["steps"][0]["open_set"][0]["priority_raw"]["f"] == 0
+
+
+def test_profile_explains_cost(web_server):
+    from src.travel_time import get_travel_time, make_edge_table
+
+    _, body = _get(web_server, "/api/edge-profile/E17")
+    data = json.loads(body)
+    for model, raw in data["raw_predictions"].items():
+        params = data["params"][model]
+        assert len(raw) == 151
+        if model == "linear_single":
+            assert raw[50] == pytest.approx(params["a"] * 440 + params["b"])
+        elif model == "linear_2phase":
+            assert 390 < params["t_peak"] < 540
+        else:
+            assert len(params["coef"]) == 5
+        table = make_edge_table(data["minutes"], data["predictions"][model], data["free_flow_time_min"])
+        for minute in (457.6, 546):
+            _, snap = _get(web_server, f"/api/traffic-snapshot?time_min={min(540, minute)}&model={model}")
+            values = json.loads(snap)["edges"]["E17"]
+            actual = values["travel_time_min"]
+            assert round(values["cost_raw"], 3) == actual
+            assert get_travel_time(table, minute) == pytest.approx(actual, abs=0.0006)
+
+
+def test_all_modules_offline(web_server):
+    for file in ("app.js", "simulation.mjs", "replay.mjs", "player.mjs", "profile.mjs", "compare.mjs"):
+        with urllib.request.urlopen(web_server + "/static/" + file, timeout=5) as response:
+            assert "javascript" in response.headers.get_content_type()
+            text = response.read().decode().replace("http://www.w3.org/2000/svg", "")
+            assert not re.search(r"https?://", text)

@@ -6,10 +6,10 @@ Hệ thống dự báo thời gian qua từng cạnh bằng ba mô hình hồi q
 
 ## Chạy demo
 
-Tải ZIP của nhánh chứa bản demo rồi giải nén, hoặc dùng Git khi lấy mã lần đầu.
+Chọn **Code → Download ZIP** trên trang chính của repo rồi giải nén, hoặc dùng Git khi lấy mã lần đầu.
 
 ```sh
-git clone --branch feature/td-astar-presentation https://github.com/justsmthlikeyou/time-dependent-route-planner.git
+git clone https://github.com/justsmthlikeyou/time-dependent-route-planner.git
 cd time-dependent-route-planner
 ```
 
